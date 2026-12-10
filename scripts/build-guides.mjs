@@ -515,11 +515,18 @@ function guideCard(g) {
 </a>`;
 }
 
+const CLEARANCE_PRESS = {
+  name: "Clearance Press",
+  description: "Generate a five-hole 3D-print fit gauge for square, round, or hex pegs.",
+  url: "https://tuneprint.dracars.com/clearance-press/",
+};
+
 const RESOURCE_TOOLS = [
   { name: "Task Prioritizer", description: "Turn a pile of tasks into an ordered list by choosing between two at a time.", url: "https://task-prioritizer.dracars.com/", image: "/images/build-logs/task-prioritizer/01-app-interface-thumb.webp" },
   { name: "Stitch Shaper", description: "Calculate crochet increases and decreases to shape a row or round evenly.", url: "https://stitch-shaper.dracars.com/" },
   { name: "Local Screen Recorder", description: "Record a screen or window in your browser and save the video directly to your device.", url: "https://screen-recorder.dracars.com/" },
   { name: "TunePrint", description: "A browser-only companion for turning OrcaSlicer calibration results into settings you can save.", url: "https://tuneprint.dracars.com/", pageUrl: "/resources/tuneprint/" },
+  CLEARANCE_PRESS,
   { name: "Voron Mod Hub", description: "Browse and filter the community-maintained VoronUsers catalog to find mods for your printer.", url: "https://cdracars.github.io/voron-mod-hub/" },
 ];
 
@@ -880,7 +887,7 @@ const resourceStart = "      <!-- home-resources:start -->";
 const resourceEnd = "      <!-- home-resources:end -->";
 const homeResources = `      <section class="tools-section" id="tools" aria-labelledby="tools-heading">
         <div class="section-heading"><div><h2 id="tools-heading">Useful right now</h2><p>Practical tools and projects from the workbench.</p></div><a class="text-link" href="/resources/">View all <span aria-hidden="true">→</span></a></div>
-        <div class="resource-grid resource-grid-featured">${resourceCards([RESOURCE_TOOLS[3], RESOURCE_CODE[0], RESOURCE_CODE[2], RESOURCE_TOOLS[2]])}</div>
+        <div class="resource-grid resource-grid-featured">${resourceCards([RESOURCE_TOOLS[3], CLEARANCE_PRESS, RESOURCE_CODE[0], RESOURCE_CODE[2], RESOURCE_TOOLS[2]])}</div>
       </section>`;
 const existingResourceStart = home.indexOf(resourceStart);
 const existingResourceEnd = home.indexOf(resourceEnd);
