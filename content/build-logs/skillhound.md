@@ -4,7 +4,7 @@ slug: skillhound
 description: "A build log for a small offline CLI that finds local agent skills, reads the line that matters, and shows exactly which file it came from."
 publishedAt: 2026-12-10
 updatedAt: 2026-12-10
-draft: true
+draft: false
 indexImage: /images/build-logs/skillhound/skillhound-cover.jpg
 heroImageAlt: "A floppy-eared hound follows a dotted trail of files to a folder marked with a check."
 author: Dracars
