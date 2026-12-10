@@ -4,7 +4,9 @@ slug: skillhound
 description: "A build log for a small offline CLI that finds local agent skills, reads the line that matters, and shows exactly which file it came from."
 publishedAt: 2026-12-10
 updatedAt: 2026-12-10
-draft: true
+draft: false
+indexImage: /images/build-logs/skillhound/skillhound-cover.jpg
+heroImageAlt: "A floppy-eared hound follows a dotted trail of files to a folder marked with a check."
 author: Dracars
 category: tools-software
 status: current
@@ -23,6 +25,8 @@ affiliateLinksPresent: false
 - Two packaging mistakes surfaced along the way: TypeScript that ran from source but not once installed, and an "offline" install check that only passed because of a warm local cache.
 - Source and public distribution are still being prepared, so there is nothing to download yet.
 :::
+
+!photo skillhound-cover.jpg | Editorial illustration of Skillhound finding the source file. | A floppy-eared hound follows a dotted trail of files to a folder marked with a check.
 
 ## A pile of skill folders
 

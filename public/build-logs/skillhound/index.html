@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skillhound: sniffing out the right agent skill — Dracars Build Logs</title>
+    <meta name="description" content="A build log for a small offline CLI that finds local agent skills, reads the line that matters, and shows exactly which file it came from." />
+    <link rel="canonical" href="https://dracars.com/build-logs/skillhound/" />
+    <meta name="theme-color" content="#eee2e7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#160f18" media="(prefers-color-scheme: dark)" />
+    <script src="/theme-init.js"></script>
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Dracars" />
+    <meta property="og:url" content="https://dracars.com/build-logs/skillhound/" />
+    <meta property="og:title" content="Skillhound: sniffing out the right agent skill — Dracars Build Logs" />
+    <meta property="og:description" content="A build log for a small offline CLI that finds local agent skills, reads the line that matters, and shows exactly which file it came from." />
+    <meta property="og:image" content="https://dracars.com/images/build-logs/skillhound/skillhound-cover.jpg" />
+
+    <meta property="og:image:alt" content="A floppy-eared hound follows a dotted trail of files to a folder marked with a check." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Skillhound: sniffing out the right agent skill — Dracars Build Logs" />
+    <meta name="twitter:description" content="A build log for a small offline CLI that finds local agent skills, reads the line that matters, and shows exactly which file it came from." />
+    <meta name="twitter:image" content="https://dracars.com/images/build-logs/skillhound/skillhound-cover.jpg" />
+    <meta name="twitter:image:alt" content="A floppy-eared hound follows a dotted trail of files to a folder marked with a check." />
+    <link rel="icon" href="/dracars-eye.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Skillhound: sniffing out the right agent skill","description":"A build log for a small offline CLI that finds local agent skills, reads the line that matters, and shows exactly which file it came from.","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Dracars","url":"https://dracars.com/"},"mainEntityOfPage":"https://dracars.com/build-logs/skillhound/","keywords":"agents, skills, cli, node, typescript"}</script>
+  </head>
+  <body class="build-logs-site">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="dracars home">
+        <span class="brand-symbol-picture">
+          <img class="brand-symbol brand-symbol-light" src="/dracars-eye.svg" alt="" width="36" height="34" />
+          <img class="brand-symbol brand-symbol-dark" src="/dracars-eye-dark.svg" alt="" width="36" height="34" />
+        </span>
+        <img class="brand-lockup" src="/dracars-wordmark.webp" alt="" width="96" height="32" />
+      </a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/workshop/">Workshop</a>
+        <a href="/build-logs/" aria-current="page">Build Logs</a>
+        <a href="/resources/">Resources</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="theme-toggle-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <svg class="theme-toggle-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+        <span>Dark mode</span>
+      </button>
+      <a class="github-corner" href="https://github.com/cdracars" target="_blank" rel="noreferrer" aria-label="Visit Cody Dracars on GitHub" title="GitHub">
+        <svg viewBox="0 0 250 250" aria-hidden="true" focusable="false">
+          <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z" />
+          <path class="octo-arm" d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" />
+          <path class="octo-body" d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.6 C171.4,40.6 176.1,42.5 178.8,56.2 C183.8,58.6 187.2,61.8 189.8,65.4 C203.1,64.1 206.7,69.9 206.7,69.9 C203.7,78.2 197.8,81.0 196.1,81.4 C196.4,87.8 194.4,93.4 189.8,98.1 C173.7,114.2 159.5,107.5 149.9,99.4 C150.1,101.8 149.3,104.9 146.9,108.1 L133.0,121.9 C131.9,123.0 133.3,126.8 133.4,126.8 Z" />
+        </svg>
+      </a>
+    </header>
+    <main id="content">
+      <article class="build-log">
+        <header class="build-log-masthead">
+          <p class="crumbs"><a href="/build-logs/">Build Logs</a> <span aria-hidden="true">/</span> <a href="/resources/">Resources</a></p>
+          <p class="build-log-kicker">Project journal <span aria-hidden="true">·</span> Tools &amp; Software</p>
+          <h1>Skillhound: sniffing out the right agent skill</h1>
+        <p class="guide-deck">A build log for a small offline CLI that finds local agent skills, reads the line that matters, and shows exactly which file it came from.</p>
+        <p class="build-log-project-link">This is the dated story. <a href="/resources/">Find it in Resources <span aria-hidden="true">→</span></a></p>
+        </header>
+        <section class="build-log-snapshot" aria-labelledby="checkpoint-title">
+      <div class="build-log-checkpoint">
+        <p class="build-log-side-label" id="checkpoint-title">Current checkpoint</p>
+        <span class="status project-state project-state-testing" title="Built and being checked before settling into regular use.">Testing</span>
+        <p class="build-log-status-note">Built and checked; source and public distribution are still being prepared</p>
+        <dl class="build-log-dates"><div><dt>Started</dt><dd><time datetime="2026-12-10">December 10, 2026</time></dd></div><div><dt>Updated</dt><dd><time datetime="2026-12-10">December 10, 2026</time></dd></div></dl>
+      </div>
+      <div class="build-log-current"><section class="callout callout-tldr" id="tldr" aria-labelledby="tldr-label"><p class="callout-label" id="tldr-label">The build in brief</p><ul><li>Agent skills are folders with a <code>SKILL.md</code> file, and the same skill can show up in several places through links and copies.</li><li>Skillhound is a small offline command-line tool that finds a skill, finds the line inside it, and shows the full file with its real path and a byte hash.</li><li>Two packaging mistakes surfaced along the way: TypeScript that ran from source but not once installed, and an "offline" install check that only passed because of a warm local cache.</li><li>Source and public distribution are still being prepared, so there is nothing to download yet.</li></ul></section></div>
+    </section>
+
+        <details class="build-log-index">
+      <summary>Jump to a section</summary>
+      <nav aria-label="In this log"><ul><li><a href="#a-pile-of-skill-folders">A pile of skill folders</a></li><li><a href="#three-commands">Three commands</a></li><li><a href="#one-skill-several-doorways">One skill, several doorways</a></li><li><a href="#it-worked-from-source-not-once-installed">It worked from source, not once installed</a></li><li><a href="#the-offline-check-that-wasn-t">The offline check that wasn't</a></li><li><a href="#what-the-checks-cover">What the checks cover</a></li><li><a href="#where-it-stands">Where it stands</a></li></ul></nav>
+    </details>
+        <div class="build-log-layout">
+          <div class="build-log-story">
+            <div class="build-log-body">
+<figure class="photo"><img src="/images/build-logs/skillhound/skillhound-cover.jpg" width="1200" height="800" alt="A floppy-eared hound follows a dotted trail of files to a folder marked with a check." loading="lazy" /><figcaption>Editorial illustration of Skillhound finding the source file.</figcaption></figure>
+<h2 id="a-pile-of-skill-folders">A pile of skill folders</h2>
+<p>Coding agents increasingly read <em>skills</em>: a folder holding a <code>SKILL.md</code> file with a short name, a description, and instructions. Once there are more than a handful, they live in several places. Some are linked into another folder rather than copied. Sometimes two different folders hold a skill with the same name.</p>
+<p>That makes a simple question harder than it should be: which file is this skill, actually? The listing an agent shows tells you a name. It does not always tell you which bytes are behind that name.</p>
+<p>Skillhound is a small answer to that question. It is a lookup tool, not an agent, not a skill installer, and not a replacement for whatever an agent host uses to load skills.</p>
+<h2 id="three-commands">Three commands</h2>
+<p>Skillhound has three commands, and each one reads only the folders you point it at:</p>
+<ul><li><code>find</code> matches every query word against a skill's name and description.</li><li><code>lookup</code> matches every query word within a single line of a <code>SKILL.md</code>, and reports the line number.</li><li><code>show</code> prints one skill's full file, its real path, and a SHA-256 hash of its exact bytes.</li></ul>
+<p>With a synthetic <code>./my-skills</code> catalog holding one <code>packing-list</code> skill:</p>
+<pre><code>$ skillhound find packing --root ./my-skills
+packing-list - Plan what to pack for a trip.
+  ./my-skills/packing-list/SKILL.md
+
+$ skillhound lookup weather --root ./my-skills
+./my-skills/packing-list/SKILL.md:6: Check the weather before choosing clothes.
+
+$ skillhound show packing-list --root ./my-skills
+packing-list
+Source: ./my-skills/packing-list/SKILL.md
+SHA-256 (file bytes): &lt;64 hex characters&gt;
+
+---
+name: packing-list
+description: Plan what to pack for a trip.
+---
+# Packing list
+Check the weather before choosing clothes.</code></pre>
+<p>Paths are shortened here; the tool prints full paths. <code>--json</code> returns the same information as structured output. A search with no result exits with code 1, and a bad catalog, bad input, or ambiguous name exits with code 2.</p>
+<p>With no <code>--root</code>, it looks only in the current directory's <code>.agents/skills</code>. It does not guess at other locations or scan the whole disk.</p>
+<h2 id="one-skill-several-doorways">One skill, several doorways</h2>
+<p>The decision that shaped the tool was how to treat a skill seen through more than one entry.</p>
+<p>If <code>./team/trip-packing</code> is a link to <code>./my-skills/packing-list</code>, searching both folders finds one skill, not two. Skillhound resolves each entry to its real file and lists the other entries as aliases. The hash describes that one real file.</p>
+<p>If two <em>different</em> files share a name, Skillhound does not pick one quietly. A second, unrelated <code>packing-list</code> in <code>./shared-skills</code> shows up in search results marked as ambiguous, and <code>show</code> refuses:</p>
+<pre><code>$ skillhound show packing-list --root ./my-skills --root ./shared-skills
+Skillhound: Ambiguous skill name "packing-list": 2 canonical files match:
+  ./my-skills/packing-list/SKILL.md
+  ./shared-skills/packing-list/SKILL.md</code></pre>
+<p>The fix is to narrow the roots. That is a little less convenient than a best guess, but a wrong guess here means reading the wrong instructions without knowing it.</p>
+<p>Catalog problems are reported, not skipped. Missing folders, broken links, malformed frontmatter, invalid UTF-8, and <code>SKILL.md</code> files over 128 KiB fail with a diagnostic rather than producing a quietly incomplete list.</p>
+<h2 id="it-worked-from-source-not-once-installed">It worked from source, not once installed</h2>
+<p>Skillhound is written in TypeScript. Recent Node versions can run TypeScript files directly by stripping the types, so running from the source folder worked from the start.</p>
+<p>Installing the packed package was a different story. Node refuses to strip types from files under <code>node_modules</code>, so the installed command failed with <code>ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING</code>. Passing source checks had not proved that installation worked.</p>
+<p>The package now compiles to plain JavaScript before it is packed. A separate check builds the package, installs it into a fresh temporary folder, and runs the installed command against the example catalog.</p>
+<h2 id="the-offline-check-that-wasn-t">The offline check that wasn't</h2>
+<p>That install check is meant to run offline. It passed locally, then failed on a clean CI runner with <code>ENOTCACHED</code>.</p>
+<p>The installation had been relying on registry metadata already sitting in the local npm cache. A clean machine only had the dependency tarballs, not the metadata a fresh offline install needs.</p>
+<p>The correction was to prepare an isolated cache explicitly during setup: fetch the declared dependency into a new, empty cache folder, then run the install with <code>--offline</code> against only that cache. Setup may use the registry; Skillhound itself never makes a network call. The failed run was kept as part of the record rather than rerun until it went green.</p>
+<h2 id="what-the-checks-cover">What the checks cover</h2>
+<p>As of December 10, 2026:</p>
+<ul><li>Strict TypeScript checks, catalog tests on synthetic fixtures, and tests that run the actual command and check its exit codes, output and error text.</li><li>Locally on Windows, 28 tests passed and one test was skipped. That skipped test checks a file-permission error that only behaves predictably on Linux, where it runs in CI.</li><li>The latest automated run passed on both Windows and Linux, including the packaged-install check.</li></ul>
+<p>Those checks have limits. macOS has not been tested. A matching hash proves which file Skillhound selected; it does not prove that any agent host discovered, loaded or followed that skill. Skillhound reads only <code>SKILL.md</code> files in the immediate skill folders, so it does not search a skill's other documents. Skill contents can carry instructions from whoever wrote them, so point it only at folders you trust.</p>
+<p>AI coding agents did much of the implementation work, and their output was checked with the same tests as everything else.</p>
+<h2 id="where-it-stands">Where it stands</h2>
+<p>Skillhound is built and passing its checks, but it is not publicly available yet. Source and public distribution are still being prepared, so there is no download link here. This log will get a dated update when that changes.</p></div>
+
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-main">
+        <span>Built by Cody Dracars. Writing and photos © 2026.</span>
+        <a href="https://github.com/cdracars" target="_blank" rel="noreferrer">There’s more over on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </div>
+      <p class="footer-disclosure">Some pages may use affiliate links. When a page does, it says so before the first one. Recommendations come first, and I use affiliate links only when they fit.</p>
+    </footer>
+  </body>
+</html>
