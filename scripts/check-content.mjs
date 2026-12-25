@@ -5,6 +5,7 @@
 // Always checked:
 //   - Internal-note phrasing that should not reach readers ("Cody confirmed", "3DBrain", ...).
 //   - updatedAt dates in the future.
+//   - Maintainer notes in a Guide, drafts included: they would go live with it. Put them in the PR.
 // With a base ref (pull requests):
 //   - A project's status fields changed while updatedAt is older than the commit -> error.
 //   - Any other published content change in the same situation -> warning (typo fixes are fine).
@@ -24,6 +25,14 @@ const INTERNAL_PHRASES = [
   [/\b3DBrain\b/, "internal notes system name; say \"my machine notes\""],
   [/launch inventory/i, "internal planning phrase"],
   [/user-supplied/i, "internal provenance phrase"],
+];
+
+// Notes addressed to whoever maintains the site, not to readers.
+const MAINTAINER_NOTES = [
+  /\bquestions? for (?:Cody|the (?:author|maintainer|reviewer)s?)\b/i,
+  /\b(?:notes?|todos?) (?:to|for) (?:Cody|self|maintainers?|reviewers?|the maintainer)\b/i,
+  /\((?:Cody|maintainer):/i,
+  /^#{1,6} .*\bfor Cody\b/im,
 ];
 
 const errors = [];
@@ -54,6 +63,10 @@ const files = DIRS.flatMap((dir) => existsSync(join(ROOT, dir)) ? readdirSync(jo
 for (const file of files) {
   const text = readFileSync(join(ROOT, file), "utf8");
   const { keys } = frontmatter(text);
+  if (file.startsWith("content/guides/")) {
+    const hit = MAINTAINER_NOTES.map((pattern) => text.match(pattern)).find(Boolean);
+    if (hit) report(errors, "error", file, `"${hit[0]}" — maintainer note in a guide; move it to the PR description`);
+  }
   if (keys.draft === "true") continue;
   for (const [pattern, why] of INTERNAL_PHRASES) {
     const hit = text.match(pattern);
